@@ -1,6 +1,46 @@
 # STEP Shoes — Razor Pages, Blazor và MVC
 
-Ba bài tập bán giày dùng .NET 10, Entity Framework Core và ASP.NET Core Identity. Mở **`ShoesShop.slnx`** ở thư mục gốc bằng Visual Studio 2026 (18.x).
+Website bán giày được triển khai theo ba mô hình: **Razor Pages**, **Blazor** và **MVC**, dùng .NET 10, Entity Framework Core và ASP.NET Core Identity. Mỗi ứng dụng có thể build/chạy riêng, dùng cùng thiết kế dữ liệu nhưng database độc lập.
+
+Repository: [Sup4756/.NET-Submission](https://github.com/Sup4756/.NET-Submission/tree/master). Các nhánh bàn giao: **`master`** và **`Thinh`**.
+
+## Bắt đầu nhanh
+
+Yêu cầu: **.NET 10 SDK** và **SQL Server Express LocalDB** nếu dùng cấu hình mặc định trên Windows. Khi dùng IDE, mở **`ShoesShop.slnx`** ở thư mục gốc bằng Visual Studio 2026 (18.x) với workload ASP.NET and web development.
+
+```sh
+git clone --branch master https://github.com/Sup4756/.NET-Submission.git
+cd .NET-Submission
+dotnet restore ShoesShop.slnx
+dotnet build ShoesShop.slnx --no-restore
+dotnet run --project Blazor/BlazorShoesShop --launch-profile http
+```
+
+Mở `http://localhost:5102`. Cấu hình Development tự khởi tạo database, sản phẩm mẫu và tài khoản demo ở bên dưới. Nếu không có LocalDB, dùng SQL Server khác hoặc tùy chọn SQLite trong phần hướng dẫn database.
+
+`global.json` yêu cầu SDK `10.0.100` và cho phép dùng các feature band mới hơn trong dòng 10.0. Chỉ cài SDK 11 không đáp ứng cấu hình này; kiểm tra bằng `dotnet --list-sdks`.
+
+## Cấu trúc repository
+
+```text
+.NET-Submission/
+├── ShoesShop.slnx          # Solution chứa cả ba ứng dụng
+├── Blazor/BlazorShoesShop/ # Razor Components, static SSR
+├── MVC/MVCShoesShop/       # Controllers + Views
+├── Razor/RazorShoesShop/   # Razor Pages + PageModel
+├── docs/                  # Thiết kế DB, SQL, ghi nhận kiểm tra, cleanup
+├── scripts/run-dev.sh     # Khởi động ba ứng dụng bằng Bash
+└── global.json            # Cấu hình chọn .NET SDK
+```
+
+Mỗi ứng dụng tự chứa `Models`, `Data`, `Services`, giao diện và `wwwroot`. Không cần chạy đồng thời cả ba để dùng một bài.
+
+Tài liệu liên quan:
+
+- [Thiết kế database](docs/DATABASE.md).
+- [SQL migration](docs/database.sql).
+- [Kết quả kiểm tra trước đây](docs/VALIDATION.md) — xem ngày và môi trường ghi trong tài liệu.
+- [Danh sách cleanup đề xuất](docs/CLEANUP.md) — các hạng mục để cân nhắc sau bàn giao.
 
 ## Chạy bằng Visual Studio và MSSQLLocalDB
 
@@ -91,7 +131,18 @@ Mỗi project tự chứa:
 Solution chỉ có **ba web project độc lập**, không có project thư viện dùng chung hoặc project kiểm thử. Có thể mở solution riêng trong thư mục từng bài để build/chạy riêng. Code được sao chép vào ba bài, giao diện và thiết kế database giống nhau.
 - Ba giao diện dùng cùng CSS và hình minh họa, có bố cục responsive. Các file giao diện riêng ở từng project để thể hiện đúng kiến trúc bài học.
 
-Xem [kết quả kiểm thử](docs/VALIDATION.md), [thiết kế database](docs/DATABASE.md) và [SQL migration](docs/database.sql).
+### Các điểm vào code
+
+| Nội dung | Blazor | MVC | Razor Pages |
+| --- | --- | --- | --- |
+| Khởi động | `Program.cs` | `Program.cs` | `Program.cs` |
+| Giao diện trang chủ | `Components/Pages/Home.razor` | `Views/Home/Index.cshtml` | `Pages/Index.cshtml` |
+| Layout | `Components/Layout/MainLayout.razor` | `Views/Shared/_Layout.cshtml` | `Pages/Shared/_Layout.cshtml` |
+| Thêm/sửa sản phẩm | `Components/Pages/Admin/ProductEdit.razor` | `Controllers/AdminController.cs` + `Views/Admin/ProductEdit.cshtml` | `Pages/Admin/ProductEdit.cshtml.cs` + `.cshtml` |
+| Truy vấn danh mục/phân trang | `Services/Queries.cs` | `Services/Queries.cs` | `Pages/Products.cshtml.cs` |
+| Cấu hình EF và dữ liệu mẫu | `Data/ShopSetup.cs` | `Data/ShopSetup.cs` | `Data/ShopSetup.cs` |
+
+Trong Blazor, `App.razor` chứa khung HTML và nhúng `Routes.razor`; routing dùng `MainLayout` mặc định. Dữ liệu trang được chuẩn bị trong component, còn form GET/POST gửi request lên server. Không cần bổ sung render mode interactive để chạy các form hiện có.
 
 ## Migrations
 
